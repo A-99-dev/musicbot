@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import logging
 import os
 import re
@@ -11,6 +11,7 @@ from telegram.ext import ApplicationBuilder, ContextTypes, MessageHandler, filte
 from yt_dlp import YoutubeDL
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
+COOKIES_FILE = os.getenv("COOKIES_FILE")
 
 LOG_FORMAT = "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
 logging.basicConfig(level=logging.INFO, format=LOG_FORMAT)
@@ -123,6 +124,9 @@ def download_video(url: str, outtmpl: str) -> dict:
         "merge_output_format": "mp4",
         "prefer_ffmpeg": True,
     }
+    if COOKIES_FILE:
+        ydl_opts["cookiesfrombrowser"] = None
+        ydl_opts["cookiefile"] = COOKIES_FILE
     with YoutubeDL(ydl_opts) as ydl:
         return ydl.extract_info(url, download=True)
 
@@ -143,6 +147,8 @@ def download_audio_search(query: str, outtmpl: str) -> dict:
         ],
         "prefer_ffmpeg": True,
     }
+    if COOKIES_FILE:
+        ydl_opts["cookiefile"] = COOKIES_FILE
     with YoutubeDL(ydl_opts) as ydl:
         return ydl.extract_info(f"ytsearch1:{query}", download=True)
 
